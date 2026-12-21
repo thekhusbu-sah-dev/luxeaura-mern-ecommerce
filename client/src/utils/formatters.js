@@ -1,0 +1,20 @@
+export const formatCurrency = (amount) => {
+  const num = Number(amount) || 0;
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 0,
+  }).format(num);
+};
+
+export const formatDate = (dateString) => {
+  if (!dateString) return '—';
+  return new Date(dateString).toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+};
+
+export const truncateText = (text = '', maxLength = 90) =>
+  text.length > maxLength ? `${text.slice(0, maxLength).trim()}…` : text;
