@@ -27,6 +27,7 @@ const ProductDetails = () => {
   const [purchaseType, setPurchaseType] = useState('Buy');
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState('description');
+  const [buyingNow, setBuyingNow] = useState(false);
 
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
@@ -94,6 +95,28 @@ const ProductDetails = () => {
     }
   };
 
+  const handleBuyNow = async () => {
+    if (!requireAuth('Please log in to proceed to checkout.')) return;
+    setBuyingNow(true);
+    try {
+      const res = await dispatch(
+        addToCart({
+          product,
+          quantity,
+          size: selectedSize,
+          color: selectedColor,
+          purchaseType,
+        })
+      );
+      if (addToCart.fulfilled.match(res)) {
+        dispatch(setDrawerOpen(false));
+        navigate('/checkout');
+      }
+    } finally {
+      setBuyingNow(false);
+    }
+  };
+
   const handleToggleWishlist = () => {
     if (!requireAuth('Please log in to save items to your wishlist.')) return;
     dispatch(toggleWishlistItem(product));
@@ -153,19 +176,26 @@ const ProductDetails = () => {
         </p>
 
         {product.rentalPrice > 0 && (
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginBottom: 20 }}>
-            <Button
-              variant={purchaseType === 'Buy' ? 'accent' : 'outline'}
-              onClick={() => setPurchaseType('Buy')}
-            >
-              Buy • {formatCurrency(product.price)}
-            </Button>
-            <Button
-              variant={purchaseType === 'Rent' ? 'accent' : 'outline'}
-              onClick={() => setPurchaseType('Rent')}
-            >
-              Rent • {formatCurrency(product.rentalPrice)}
-            </Button>
+          <div style={{ marginBottom: 20 }}>
+            <span style={{ fontSize: 12, fontWeight: 600, color: '#777', textTransform: 'uppercase', letterSpacing: 0.6, display: 'block', marginBottom: 8 }}>
+              Choose Option
+            </span>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 12 }}>
+              <Button
+                variant={purchaseType === 'Buy' ? 'dark' : 'outline'}
+                size="sm"
+                onClick={() => setPurchaseType('Buy')}
+              >
+                Buy • {formatCurrency(product.price)}
+              </Button>
+              <Button
+                variant={purchaseType === 'Rent' ? 'dark' : 'outline'}
+                size="sm"
+                onClick={() => setPurchaseType('Rent')}
+              >
+                Rent • {formatCurrency(product.rentalPrice)}
+              </Button>
+            </div>
           </div>
         )}
 
@@ -214,7 +244,16 @@ const ProductDetails = () => {
           <Button
             variant="accent"
             size="lg"
-            disabled={product.stock === 0}
+            disabled={product.stock === 0 || buyingNow}
+            loading={buyingNow}
+            onClick={handleBuyNow}
+          >
+            <i className="fa-solid fa-bolt" /> {purchaseType === 'Rent' ? 'Rent Now' : 'Buy Now'}
+          </Button>
+          <Button
+            variant="primary"
+            size="lg"
+            disabled={product.stock === 0 || buyingNow}
             onClick={handleAddToCart}
           >
             <i className="fa-solid fa-bag-shopping" /> Add to Cart
