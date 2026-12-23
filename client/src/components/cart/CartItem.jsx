@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { formatCurrency } from '../../utils/formatters';
 import Badge from '../common/Badge';
+import './Cart.css';
 
 const CartItem = ({ item, onUpdate, onRemove, compact = false }) => {
   const unitPrice = Number(item.price) || 0;

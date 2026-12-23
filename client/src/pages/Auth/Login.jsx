@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { loginUser, clearAuthError } from '../store/authSlice';
-import useAuth from '../hooks/useAuth';
-import { validateEmail } from '../utils/validators';
-import Input from '../components/common/Input';
-import Button from '../components/common/Button';
+import { loginUser, clearAuthError } from '../../store/authSlice';
+import useAuth from '../../hooks/useAuth';
+import { validateEmail } from '../../utils/validators';
+import Input from '../../components/common/Input';
+import Button from '../../components/common/Button';
+import './Auth.css';
 
 const SLIDER_IMAGES = [
   '/assets/images/formSlider1.png',
@@ -25,13 +26,16 @@ const Login = () => {
   const { loading, error, isAuthenticated } = useAuth();
 
   const redirectTo = location.state?.from || '/';
+  const pendingSelection = location.state?.pendingSelection;
 
   useEffect(() => {
-    if (isAuthenticated) navigate(redirectTo, { replace: true });
+    if (isAuthenticated) {
+      navigate(redirectTo, { replace: true, state: pendingSelection ? { pendingSelection } : undefined });
+    }
     return () => {
       dispatch(clearAuthError());
     };
-  }, [isAuthenticated, navigate, redirectTo, dispatch]);
+  }, [isAuthenticated, navigate, redirectTo, pendingSelection, dispatch]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -54,7 +58,7 @@ const Login = () => {
 
     const res = await dispatch(loginUser({ email, password }));
     if (loginUser.fulfilled.match(res)) {
-      navigate(redirectTo, { replace: true });
+      navigate(redirectTo, { replace: true, state: pendingSelection ? { pendingSelection } : undefined });
     }
   };
 

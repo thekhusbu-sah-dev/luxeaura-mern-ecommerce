@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import '../product/Product.css';
 
 const Modal = ({ isOpen, onClose, title, children, maxWidth = 860 }) => {
   useEffect(() => {

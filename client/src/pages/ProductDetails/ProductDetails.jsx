@@ -1,30 +1,40 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchProductById } from '../store/productSlice';
-import { addToCart, setDrawerOpen } from '../store/cartSlice';
-import { toggleWishlistItem } from '../store/wishlistSlice';
-import { productService } from '../services/productService';
-import useAuth from '../hooks/useAuth';
-import { formatCurrency, formatDate } from '../utils/formatters';
-import ImageGallery from '../components/product/ImageGallery';
-import RatingStars from '../components/common/RatingStars';
-import Button from '../components/common/Button';
-import Badge from '../components/common/Badge';
-import Loader from '../components/common/Loader';
-import EmptyState from '../components/common/EmptyState';
+import { fetchProductById } from '../../store/productSlice';
+import { addToCart, setDrawerOpen } from '../../store/cartSlice';
+import { toggleWishlistItem } from '../../store/wishlistSlice';
+import { productService } from '../../services/productService';
+import useAuth from '../../hooks/useAuth';
+import { formatCurrency, formatDate } from '../../utils/formatters';
+import ImageGallery from '../../components/product/ImageGallery';
+import RatingStars from '../../components/common/RatingStars';
+import Button from '../../components/common/Button';
+import Badge from '../../components/common/Badge';
+import Loader from '../../components/common/Loader';
+import EmptyState from '../../components/common/EmptyState';
+import '../../components/product/Product.css';
+import '../../components/cart/Cart.css';
+import '../Dashboard/Dashboard.css';
+import './ProductDetails.css';
 
 const ProductDetails = () => {
   const { id } = useParams();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { selectedProduct: product, detailLoading, error } = useSelector((state) => state.products);
   const wishlistItems = useSelector((state) => state.wishlist.items);
   const { isAuthenticated } = useAuth();
 
+  const initialMode =
+    location.state?.pendingSelection?.purchaseType ||
+    (searchParams.get('mode')?.toLowerCase() === 'rent' ? 'Rent' : 'Buy');
+
   const [selectedSize, setSelectedSize] = useState('M');
   const [selectedColor, setSelectedColor] = useState('Blush Pink');
-  const [purchaseType, setPurchaseType] = useState('Buy');
+  const [purchaseType, setPurchaseType] = useState(initialMode);
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState('description');
   const [buyingNow, setBuyingNow] = useState(false);
@@ -40,10 +50,31 @@ const ProductDetails = () => {
 
   useEffect(() => {
     if (product) {
-      setSelectedSize(product.sizes?.[0] || 'M');
-      setSelectedColor(product.colors?.[0] || 'Blush Pink');
+      const pending = location.state?.pendingSelection;
+      setSelectedSize(
+        pending?.size && product.sizes?.includes(pending.size)
+          ? pending.size
+          : product.sizes?.[0] || 'M'
+      );
+      setSelectedColor(
+        pending?.color && product.colors?.includes(pending.color)
+          ? pending.color
+          : product.colors?.[0] || 'Blush Pink'
+      );
+      if (pending?.purchaseType === 'Rent' && product.rentalPrice > 0) {
+        setPurchaseType('Rent');
+      } else if (searchParams.get('mode')?.toLowerCase() === 'rent' && product.rentalPrice > 0) {
+        setPurchaseType('Rent');
+      } else {
+        setPurchaseType('Buy');
+      }
+      if (pending?.quantity) {
+        setQuantity(Math.min(Math.max(1, Number(pending.quantity)), product.stock || 1));
+      } else {
+        setQuantity(1);
+      }
     }
-  }, [product]);
+  }, [product, location.state, searchParams]);
 
   if (detailLoading) {
     return (
@@ -73,7 +104,13 @@ const ProductDetails = () => {
 
   const requireAuth = (message) => {
     if (!isAuthenticated) {
-      navigate('/login', { state: { from: `/products/${id}`, authMessage: message } });
+      navigate('/login', {
+        state: {
+          from: `/products/${id}?mode=${purchaseType.toLowerCase()}`,
+          authMessage: message,
+          pendingSelection: { size: selectedSize, color: selectedColor, quantity, purchaseType },
+        },
+      });
       return false;
     }
     return true;
@@ -180,26 +217,28 @@ const ProductDetails = () => {
             <span style={{ fontSize: 12, fontWeight: 600, color: '#777', textTransform: 'uppercase', letterSpacing: 0.6, display: 'block', marginBottom: 8 }}>
               Choose Option
             </span>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 12 }}>
-              <Button
-                variant={purchaseType === 'Buy' ? 'dark' : 'outline'}
-                size="sm"
+            <div className="mode-toggle-group" role="group" aria-label="Choose Buy or Rent">
+              <button
+                type="button"
+                className={`mode-toggle-btn ${purchaseType === 'Buy' ? 'active' : ''}`}
                 onClick={() => setPurchaseType('Buy')}
               >
-                Buy • {formatCurrency(product.price)}
-              </Button>
-              <Button
-                variant={purchaseType === 'Rent' ? 'dark' : 'outline'}
-                size="sm"
+                <span>Buy • {formatCurrency(product.price)}</span>
+                <span className="mode-toggle-sub">(Own Forever)</span>
+              </button>
+              <button
+                type="button"
+                className={`mode-toggle-btn ${purchaseType === 'Rent' ? 'active' : ''}`}
                 onClick={() => setPurchaseType('Rent')}
               >
-                Rent • {formatCurrency(product.rentalPrice)}
-              </Button>
+                <span>Rent • {formatCurrency(product.rentalPrice)}</span>
+                <span className="mode-toggle-sub">(3-Day Rental)</span>
+              </button>
             </div>
           </div>
         )}
 
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 28, flexWrap: 'wrap', marginBottom: 22 }}>
+        <div className="detail-variants-row">
           <div>
             <span style={{ fontSize: 14, fontWeight: 600, display: 'block', marginBottom: 8 }}>Size</span>
             <div className="lux-sizes" style={{ justifyContent: 'center', margin: 0 }}>
@@ -240,7 +279,7 @@ const ProductDetails = () => {
           </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 14, flexWrap: 'wrap' }}>
+        <div className="detail-cta-row">
           <Button
             variant="accent"
             size="lg"
@@ -248,7 +287,7 @@ const ProductDetails = () => {
             loading={buyingNow}
             onClick={handleBuyNow}
           >
-            <i className="fa-solid fa-bolt" /> {purchaseType === 'Rent' ? 'Rent Now' : 'Buy Now'}
+            <i className="fa-solid fa-bolt" /> {purchaseType === 'Rent' ? 'Rent Now' : 'Buy Now'} • {formatCurrency(displayPrice * quantity)}
           </Button>
           <Button
             variant="primary"

@@ -1,6 +1,7 @@
 import ProductCard from './ProductCard';
 import Loader from '../common/Loader';
 import EmptyState from '../common/EmptyState';
+import './Product.css';
 
 const ProductGrid = ({
   products = [],

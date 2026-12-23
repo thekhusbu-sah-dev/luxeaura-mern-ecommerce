@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import useAuth from '../../hooks/useAuth';
 import { logoutUser } from '../../store/authSlice';
 import { selectCartCount, setDrawerOpen } from '../../store/cartSlice';
+import './Header.css';
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);

@@ -9,6 +9,7 @@ import {
 import { formatCurrency } from '../../utils/formatters';
 import Button from '../common/Button';
 import CartItem from './CartItem';
+import './Cart.css';
 
 const CartDrawer = () => {
   const { items, drawerOpen, error } = useSelector((state) => state.cart);

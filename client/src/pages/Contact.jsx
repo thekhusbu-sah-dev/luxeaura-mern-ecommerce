@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Input from '../components/common/Input';
 import Button from '../components/common/Button';
+import './Dashboard/Dashboard.css';
 
 const Contact = () => {
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });

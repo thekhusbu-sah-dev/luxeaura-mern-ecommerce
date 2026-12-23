@@ -1,14 +1,15 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import useAuth from '../hooks/useAuth';
-import { HERO_SLIDES, SERVICES_LIST, GALLERY_IMAGES } from '../utils/constants';
-import { fetchProducts } from '../store/productSlice';
-import { addToCart } from '../store/cartSlice';
-import { toggleWishlistItem } from '../store/wishlistSlice';
-import ProductGrid from '../components/product/ProductGrid';
-import QuickViewModal from '../components/product/QuickViewModal';
-import Button from '../components/common/Button';
+import useAuth from '../../hooks/useAuth';
+import { HERO_SLIDES, SERVICES_LIST, GALLERY_IMAGES } from '../../utils/constants';
+import { fetchProducts } from '../../store/productSlice';
+import { addToCart } from '../../store/cartSlice';
+import { toggleWishlistItem } from '../../store/wishlistSlice';
+import ProductGrid from '../../components/product/ProductGrid';
+import QuickViewModal from '../../components/product/QuickViewModal';
+import Button from '../../components/common/Button';
+import './Home.css';
 
 const Home = () => {
   const [activeSlide, setActiveSlide] = useState(0);
@@ -45,16 +46,49 @@ const Home = () => {
     return true;
   };
 
-  const handleAddToCart = (product, options = {}) => {
+  const handleAddToCart = async (product, options = {}) => {
     if (!requireAuth('Please log in to add items to your cart.')) return;
-    dispatch(
+    await dispatch(
       addToCart({
         product,
+        quantity: options.quantity || 1,
         size: options.size || product.sizes?.[0] || 'M',
         color: options.color || product.colors?.[0] || 'Blush Pink',
         purchaseType: options.purchaseType || 'Buy',
       })
     );
+  };
+
+  const handleBuyNow = async (product, options = {}) => {
+    const mode = (options.purchaseType || 'Buy').toLowerCase();
+    if (!isAuthenticated) {
+      navigate('/login', {
+        state: {
+          from: `/products/${product._id}?mode=${mode}`,
+          authMessage: 'Please log in to complete your purchase.',
+          pendingSelection: {
+            size: options.size || product.sizes?.[0] || 'M',
+            color: options.color || product.colors?.[0] || 'Blush Pink',
+            quantity: options.quantity || 1,
+            purchaseType: options.purchaseType || 'Buy',
+          },
+        },
+      });
+      return;
+    }
+
+    const res = await dispatch(
+      addToCart({
+        product,
+        quantity: options.quantity || 1,
+        size: options.size || product.sizes?.[0] || 'M',
+        color: options.color || product.colors?.[0] || 'Blush Pink',
+        purchaseType: options.purchaseType || 'Buy',
+      })
+    );
+    if (addToCart.fulfilled.match(res)) {
+      navigate('/checkout');
+    }
   };
 
   const handleToggleWishlist = (product) => {
@@ -216,6 +250,7 @@ const Home = () => {
         isOpen={Boolean(quickViewProduct)}
         onClose={() => setQuickViewProduct(null)}
         onAddToCart={handleAddToCart}
+        onBuyNow={handleBuyNow}
         onToggleWishlist={handleToggleWishlist}
         isWishlisted={quickViewProduct ? wishlistIds.has(quickViewProduct._id) : false}
       />

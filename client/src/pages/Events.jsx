@@ -1,5 +1,8 @@
 import { Link } from 'react-router-dom';
 import Button from '../components/common/Button';
+import '../components/product/Product.css';
+import './Home/Home.css';
+import './Dashboard/Dashboard.css';
 
 const EVENT_PACKAGES = [
   {

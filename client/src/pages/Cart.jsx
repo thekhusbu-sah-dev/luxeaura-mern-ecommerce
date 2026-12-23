@@ -13,6 +13,7 @@ import CartItem from '../components/cart/CartItem';
 import OrderSummary from '../components/cart/OrderSummary';
 import EmptyState from '../components/common/EmptyState';
 import Loader from '../components/common/Loader';
+import '../components/cart/Cart.css';
 
 const Cart = () => {
   const { isAuthenticated } = useAuth();

@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { registerUser, clearAuthError } from '../store/authSlice';
-import useAuth from '../hooks/useAuth';
-import { validateEmail, validatePassword } from '../utils/validators';
-import Input from '../components/common/Input';
-import Button from '../components/common/Button';
+import { registerUser, clearAuthError } from '../../store/authSlice';
+import useAuth from '../../hooks/useAuth';
+import { validateEmail, validatePassword } from '../../utils/validators';
+import Input from '../../components/common/Input';
+import Button from '../../components/common/Button';
+import './Auth.css';
 
 const Register = () => {
   const [form, setForm] = useState({

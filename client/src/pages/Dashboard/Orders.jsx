@@ -1,11 +1,12 @@
 import { useLocation } from 'react-router-dom';
-import { orderService } from '../services/orderService';
-import useFetch from '../hooks/useFetch';
-import { formatCurrency, formatDate } from '../utils/formatters';
-import { STATUS_COLORS } from '../utils/constants';
-import Loader from '../components/common/Loader';
-import Badge from '../components/common/Badge';
-import EmptyState from '../components/common/EmptyState';
+import { orderService } from '../../services/orderService';
+import useFetch from '../../hooks/useFetch';
+import { formatCurrency, formatDate } from '../../utils/formatters';
+import { STATUS_COLORS } from '../../utils/constants';
+import Loader from '../../components/common/Loader';
+import Badge from '../../components/common/Badge';
+import EmptyState from '../../components/common/EmptyState';
+import './Dashboard.css';
 
 const Orders = () => {
   const location = useLocation();

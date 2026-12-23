@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { formatCurrency } from '../../utils/formatters';
 import { updateCartItem, removeFromCart } from '../../store/cartSlice';
 import RatingStars from '../common/RatingStars';
+import './Product.css';
 
 const ProductCard = ({
   product,

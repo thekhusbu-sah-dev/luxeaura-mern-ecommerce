@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Button from '../components/common/Button';
+import './Dashboard/Dashboard.css';
 
 const About = () => (
   <main className="page-offset container" style={{ paddingBottom: 70 }}>

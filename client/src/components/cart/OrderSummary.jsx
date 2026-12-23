@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { COUPON_CODES } from '../../utils/constants';
 import { formatCurrency } from '../../utils/formatters';
 import Button from '../common/Button';
+import './Cart.css';
 
 const OrderSummary = ({
   subtotal,

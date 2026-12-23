@@ -1,3 +1,5 @@
+import './Header.css';
+
 const AnnouncementBar = () => (
   <div className="announcement-bar">
     <span>Free Express Shipping on orders above ₹2,999</span>

@@ -95,6 +95,9 @@ export const addToCart = async (req, res, next) => {
       cart = new Cart({ userId: req.user._id, items: [] });
     }
 
+
+
+
     const existingIndex = cart.items.findIndex(
       (item) =>
         item.productId.toString() === product._id.toString() &&

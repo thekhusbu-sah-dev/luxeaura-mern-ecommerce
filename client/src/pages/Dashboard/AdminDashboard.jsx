@@ -1,14 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
-import { productService } from '../services/productService';
-import { orderService } from '../services/orderService';
-import { authService } from '../services/authService';
-import { CATEGORIES, OCCASIONS, COLLECTION_TAGS, ORDER_STATUSES, STATUS_COLORS } from '../utils/constants';
-import { formatCurrency, formatDate } from '../utils/formatters';
-import Button from '../components/common/Button';
-import Input from '../components/common/Input';
-import Modal from '../components/common/Modal';
-import Badge from '../components/common/Badge';
-import Loader from '../components/common/Loader';
+import { productService } from '../../services/productService';
+import { orderService } from '../../services/orderService';
+import { authService } from '../../services/authService';
+import { CATEGORIES, OCCASIONS, COLLECTION_TAGS, ORDER_STATUSES, STATUS_COLORS } from '../../utils/constants';
+import { formatCurrency, formatDate } from '../../utils/formatters';
+import Button from '../../components/common/Button';
+import Input from '../../components/common/Input';
+import Modal from '../../components/common/Modal';
+import Badge from '../../components/common/Badge';
+import Loader from '../../components/common/Loader';
+import './Dashboard.css';
+import '../ProductDetails/ProductDetails.css';
 
 const EMPTY_FORM = {
   title: '',

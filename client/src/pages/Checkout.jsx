@@ -9,6 +9,8 @@ import { formatCurrency } from '../utils/formatters';
 import Input from '../components/common/Input';
 import OrderSummary from '../components/cart/OrderSummary';
 import EmptyState from '../components/common/EmptyState';
+import '../components/cart/Cart.css';
+import './Dashboard/Dashboard.css';
 
 const Checkout = () => {
   const { user } = useAuth();

@@ -36,7 +36,7 @@ const Wishlist = () => {
   const buildCartPayload = (product, options = {}) => ({
     product,
     productId: product._id || product.id,
-    quantity: 1,
+    quantity: Math.max(1, Number(options.quantity) || 1),
     size: options.size || product.sizes?.[0] || 'M',
     color: options.color || product.colors?.[0] || 'Blush Pink',
     purchaseType: options.purchaseType || 'Buy',
@@ -159,6 +159,7 @@ const Wishlist = () => {
         isOpen={Boolean(quickViewProduct)}
         onClose={() => setQuickViewProduct(null)}
         onAddToCart={handleMoveToCart}
+        onBuyNow={handleBuyNow}
         onToggleWishlist={(p) => dispatch(toggleWishlistItem(p))}
         isWishlisted={
           quickViewProduct ? ids.has(quickViewProduct._id || quickViewProduct.id) : false

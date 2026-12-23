@@ -1,4 +1,5 @@
 import { CATEGORIES, OCCASIONS, PRICE_RANGES, SORT_OPTIONS } from '../../utils/constants';
+import './Product.css';
 
 const ProductFilter = ({ filters, onChange, onReset }) => {
   const handlePriceChange = (e) => {

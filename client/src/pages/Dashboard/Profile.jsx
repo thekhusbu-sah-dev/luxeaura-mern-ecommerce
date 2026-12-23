@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
-import useAuth from '../hooks/useAuth';
-import { updateProfile } from '../store/authSlice';
-import Input from '../components/common/Input';
-import Button from '../components/common/Button';
-import Badge from '../components/common/Badge';
+import useAuth from '../../hooks/useAuth';
+import { updateProfile } from '../../store/authSlice';
+import Input from '../../components/common/Input';
+import Button from '../../components/common/Button';
+import Badge from '../../components/common/Badge';
+import './Dashboard.css';
 
 const Profile = () => {
   const { user, loading, error } = useAuth();
